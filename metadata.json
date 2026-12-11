@@ -1,0 +1,6 @@
+{
+  "name": "VidyaDesk",
+  "description": "Bilingual Bangla and English AI university academic assistant for lecture note summarization, MCQ generation, uploaded PDF Q&A, and live faculty-student chat.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
