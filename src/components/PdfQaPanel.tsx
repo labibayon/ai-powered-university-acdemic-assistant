@@ -1,7 +1,8 @@
 import { useState, useEffect, type FormEvent } from 'react';
-import { BookOpen, CheckSquare, Loader2, Send, Square, Plus, AlertCircle } from 'lucide-react';
+import { BookOpen, CheckSquare, Loader2, Send, Square, Plus, AlertCircle, Eye } from 'lucide-react';
 import type { AcademicDocument, OutputLanguage, QaAnswer, QaTurn, UILanguage } from '../types';
 import { COPY } from '../i18n';
+import { DocumentReaderModal } from './DocumentReaderModal';
 
 interface PdfQaPanelProps {
   uiLang: UILanguage;
@@ -25,6 +26,7 @@ export function PdfQaPanel({
   const [turns, setTurns] = useState<QaTurn[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [readingDoc, setReadingDoc] = useState<AcademicDocument | null>(null);
 
   useEffect(() => {
     if (initialSelectedDocId && documents.some((d) => d.id === initialSelectedDocId)) {
@@ -156,28 +158,40 @@ export function PdfQaPanel({
             {documents.map((doc) => {
               const checked = selectedDocIds.includes(doc.id);
               return (
-                <button
+                <div
                   key={doc.id}
-                  type="button"
-                  onClick={() => toggleDoc(doc.id)}
-                  className={`flex items-start gap-2.5 rounded-lg border px-3.5 py-2.5 text-left transition-colors ${
+                  className={`flex items-start gap-2 rounded-lg border px-3.5 py-2.5 transition-colors ${
                     checked
                       ? 'border-blue-600 bg-blue-50/60 text-slate-900'
                       : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
                   }`}
                 >
-                  {checked ? (
-                    <CheckSquare className="mt-0.5 h-4 w-4 text-blue-600 shrink-0" />
-                  ) : (
-                    <Square className="mt-0.5 h-4 w-4 text-slate-400 shrink-0" />
-                  )}
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium">{doc.title}</p>
-                    <p className="text-xs text-slate-500">
-                      {doc.kind === 'pdf' ? 'PDF' : 'Notes'} · {doc.fileName}
-                    </p>
-                  </div>
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => toggleDoc(doc.id)}
+                    className="flex min-w-0 flex-1 items-start gap-2.5 text-left"
+                  >
+                    {checked ? (
+                      <CheckSquare className="mt-0.5 h-4 w-4 text-blue-600 shrink-0" />
+                    ) : (
+                      <Square className="mt-0.5 h-4 w-4 text-slate-400 shrink-0" />
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium">{doc.title}</p>
+                      <p className="truncate text-xs text-slate-500">
+                        {doc.kind === 'pdf' ? 'PDF' : 'Notes'} · {doc.uploadedBy}
+                      </p>
+                    </div>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setReadingDoc(doc)}
+                    className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-blue-700 hover:border-blue-300 hover:bg-blue-50 shrink-0"
+                  >
+                    <Eye className="h-3 w-3" />
+                    {t.readMaterial}
+                  </button>
+                </div>
               );
             })}
           </div>
@@ -326,6 +340,15 @@ export function PdfQaPanel({
           </button>
         </form>
       </section>
+
+      {readingDoc && (
+        <DocumentReaderModal
+          uiLang={uiLang}
+          authToken={authToken}
+          document={readingDoc}
+          onClose={() => setReadingDoc(null)}
+        />
+      )}
     </div>
   );
 }

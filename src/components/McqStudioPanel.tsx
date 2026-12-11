@@ -267,6 +267,7 @@ export function McqStudioPanel({
         },
         body: JSON.stringify({
           deckId: activeDeck.id,
+          courseId,
           answers,
         }),
       });
@@ -395,7 +396,7 @@ export function McqStudioPanel({
             </button>
           </div>
 
-          {studioView === 'studio' && (
+          {studioView === 'studio' && userRole === 'faculty' && (
             <div className="flex flex-col gap-1.5">
               <span className="text-xs font-medium text-slate-500">{t.outputLanguageLabel}</span>
               <div className="inline-flex rounded-lg bg-slate-100 p-1">
@@ -421,8 +422,9 @@ export function McqStudioPanel({
 
       {studioView === 'studio' ? (
         <>
-          {/* Author Mode Switcher: AI Generator vs Manual Quiz Builder */}
-          <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-5">
+          {/* Author Mode Switcher: Faculty Only (AI Generator + Manual Quiz Builder) */}
+          {userRole === 'faculty' && (
+            <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
               <div className="inline-flex rounded-lg bg-slate-100 p-1">
                 <button
@@ -723,16 +725,24 @@ export function McqStudioPanel({
               </form>
             )}
 
-            {error && (
-              <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-800">
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
-                <span>{error}</span>
-              </div>
-            )}
-          </div>
+            </div>
+          )}
+
+          {error && (
+            <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-800">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
+              <span>{error}</span>
+            </div>
+          )}
 
           {/* Saved MCQ Decks */}
-          {decks.length > 0 && (
+          {decks.length === 0 ? (
+            userRole === 'student' && (
+              <div className="rounded-xl border border-slate-200 bg-white px-6 py-12 text-center text-sm text-slate-600">
+                {t.noQuizzesForStudent}
+              </div>
+            )
+          ) : (
             <div className="space-y-3">
               <p className="text-xs font-semibold text-slate-600">{t.savedDecksHeading}</p>
               <div className="flex flex-wrap gap-2">
@@ -777,23 +787,25 @@ export function McqStudioPanel({
                       </span>
                     </div>
                   )}
-                  <button
-                    type="button"
-                    onClick={() => void handleShare(activeDeck)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-50 whitespace-nowrap shrink-0"
-                  >
-                    {sharedId === activeDeck.id ? (
-                      <>
-                        <Check className="h-3.5 w-3.5 text-emerald-600" />
-                        {t.shareSuccess}
-                      </>
-                    ) : (
-                      <>
-                        <Share2 className="h-3.5 w-3.5" />
-                        {t.shareToChat}
-                      </>
-                    )}
-                  </button>
+                  {userRole === 'faculty' && (
+                    <button
+                      type="button"
+                      onClick={() => void handleShare(activeDeck)}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-50 whitespace-nowrap shrink-0"
+                    >
+                      {sharedId === activeDeck.id ? (
+                        <>
+                          <Check className="h-3.5 w-3.5 text-emerald-600" />
+                          {t.shareSuccess}
+                        </>
+                      ) : (
+                        <>
+                          <Share2 className="h-3.5 w-3.5" />
+                          {t.shareToChat}
+                        </>
+                      )}
+                    </button>
+                  )}
                 </div>
               </div>
 

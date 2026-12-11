@@ -1,5 +1,5 @@
 import { useState, useEffect, type FormEvent } from 'react';
-import { Lock, GraduationCap, ShieldCheck, AlertCircle, Loader2 } from 'lucide-react';
+import { Lock, GraduationCap, ShieldCheck, AlertCircle, Loader2, Eye, EyeOff } from 'lucide-react';
 import type { AuthStatus, AuthUser, UILanguage, UserRole } from '../types';
 import { COPY } from '../i18n';
 
@@ -25,6 +25,8 @@ export function AuthPortal({ uiLang, onChangeLang, onAuthenticated }: AuthPortal
   const [department, setDepartment] = useState('Computer Science & Engineering');
   const [contactNumber, setContactNumber] = useState('');
   const [facultyAccessCode, setFacultyAccessCode] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [showFacultyCode, setShowFacultyCode] = useState(false);
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -316,16 +318,27 @@ export function AuthPortal({ uiLang, onChangeLang, onAuthenticated }: AuthPortal
               <label className="block text-xs font-medium text-slate-700">
                 {t.authPasswordLabel}
               </label>
-              <input
-                type="password"
-                required
-                minLength={8}
-                autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
-              />
+              <div className="relative mt-1.5">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  minLength={8}
+                  autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 pr-10 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-pressed={showPassword}
+                  className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 transition-colors hover:text-slate-700"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
             </div>
 
             {mode === 'register' && portalRole === 'faculty' && (
@@ -333,15 +346,26 @@ export function AuthPortal({ uiLang, onChangeLang, onAuthenticated }: AuthPortal
                 <label className="block text-xs font-medium text-slate-700">
                   {isFirstRunFacultySetup ? t.authNewFacultyCodeLabel : t.authFacultyCodeLabel}
                 </label>
-                <input
-                  type="password"
-                  required
-                  minLength={6}
-                  value={facultyAccessCode}
-                  onChange={(e) => setFacultyAccessCode(e.target.value)}
-                  placeholder="••••••••"
-                  className="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
-                />
+                <div className="relative mt-1.5">
+                  <input
+                    type={showFacultyCode ? 'text' : 'password'}
+                    required
+                    minLength={6}
+                    value={facultyAccessCode}
+                    onChange={(e) => setFacultyAccessCode(e.target.value)}
+                    placeholder="••••••••"
+                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 pr-10 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowFacultyCode((prev) => !prev)}
+                    aria-label={showFacultyCode ? 'Hide faculty access code' : 'Show faculty access code'}
+                    aria-pressed={showFacultyCode}
+                    className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 transition-colors hover:text-slate-700"
+                  >
+                    {showFacultyCode ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
               </div>
             )}
 

@@ -171,6 +171,12 @@ interface CopyDictionary {
   reviewedStatusLabel: string;
   pendingReviewLabel: string;
   submissionSavedNotice: string;
+  readMaterial: string;
+  downloadFile: string;
+  loadingDocument: string;
+  noQuizzesForStudent: string;
+  facultyMaterialTag: string;
+  attendQuizAction: string;
 }
 
 export const COPY: Record<UILanguage, CopyDictionary> = {
@@ -346,6 +352,12 @@ export const COPY: Record<UILanguage, CopyDictionary> = {
     reviewedStatusLabel: 'Checked by Faculty',
     pendingReviewLabel: 'Pending Review',
     submissionSavedNotice: 'Quiz submitted and recorded for faculty review.',
+    readMaterial: 'Read',
+    downloadFile: 'Download',
+    loadingDocument: 'Loading document...',
+    noQuizzesForStudent: 'No quizzes published for this course yet. Your course instructor will publish MCQ quizzes here.',
+    facultyMaterialTag: 'Faculty Material',
+    attendQuizAction: 'Attend Quiz',
   },
   bn: {
     brand: 'VidyaDesk',
@@ -519,5 +531,11 @@ export const COPY: Record<UILanguage, CopyDictionary> = {
     reviewedStatusLabel: 'শিক্ষক যাচাইকৃত',
     pendingReviewLabel: 'পর্যালোচনার অপেক্ষায়',
     submissionSavedNotice: 'আপনার কুইজ উত্তর সফলভাবে সংরক্ষিত হয়েছে।',
+    readMaterial: 'পড়ুন',
+    downloadFile: 'ডাউনলোড',
+    loadingDocument: 'ডকুমেন্ট লোড হচ্ছে...',
+    noQuizzesForStudent: 'এই কোর্সের জন্য এখনো কোনো কুইজ প্রকাশ করা হয়নি। কোর্স শিক্ষক কুইজ তৈরি করলে এখানে দেখা যাবে।',
+    facultyMaterialTag: 'শিক্ষকের নোট/পিডিএফ',
+    attendQuizAction: 'কুইজ দিন',
   },
 };

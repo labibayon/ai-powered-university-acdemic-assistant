@@ -1217,8 +1217,8 @@ async function startServer() {
     }
   });
 
-  // Generate MCQs (Authenticated)
-  app.post('/api/ai/mcq', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
+  // Generate MCQs (Faculty Only)
+  app.post('/api/ai/mcq', requireAuth, requireFaculty, async (req: AuthenticatedRequest, res: Response) => {
     try {
       const {
         courseId,
@@ -1343,8 +1343,8 @@ async function startServer() {
     }
   });
 
-  // Create Manual / Custom MCQ Quiz Deck (Authenticated)
-  app.post('/api/mcq/decks', requireAuth, (req: AuthenticatedRequest, res: Response) => {
+  // Create Manual / Custom MCQ Quiz Deck (Faculty Only)
+  app.post('/api/mcq/decks', requireAuth, requireFaculty, (req: AuthenticatedRequest, res: Response) => {
     const { courseId, title, difficulty = 'intermediate', language = 'en', questions } = req.body ?? {};
     if (!courseId || !title || !String(title).trim()) {
       res.status(400).json({ error: 'Course and quiz title are required.' });
@@ -1398,7 +1398,7 @@ async function startServer() {
 
   // Submit MCQ Quiz Answers (Authenticated; score computed strictly on the server)
   app.post('/api/mcq/submissions', requireAuth, (req: AuthenticatedRequest, res: Response) => {
-    const { deckId, answers } = req.body ?? {};
+    const { deckId, courseId, answers } = req.body ?? {};
     if (!deckId || typeof deckId !== 'string') {
       res.status(400).json({ error: 'Quiz deck ID is required.' });
       return;
@@ -1406,6 +1406,10 @@ async function startServer() {
     const deck = store.mcqDecks.find((d) => d.id === deckId);
     if (!deck) {
       res.status(404).json({ error: 'Quiz deck not found.' });
+      return;
+    }
+    if (typeof courseId === 'string' && courseId && deck.courseId !== courseId) {
+      res.status(400).json({ error: 'This quiz does not belong to the selected course.' });
       return;
     }
 
